@@ -1,0 +1,25 @@
+.secrets/
+.env
+credentials.json
+
+# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Google OAuth secrets
+.env
+.env.*
+!.env.example
+credentials.json
+client_secret*.json
+service_account*.json
+.secrets/
+
+# Local cataloger runtime data
+inbox_photos/
+.catalog_checkpoints/
+*.tmp
