@@ -1,0 +1,79 @@
+{
+  "signature": "catalog_20261224_2041|auto_clean|Smart AI grouping (Gemini \u2014 best for front/back/side & spec shots)|True|True|True|True|9|IMG20261224175221.jpg:1224893,IMG20261224175230.jpg:1219858,IMG20261224175245.jpg:1257409,IMG20261224175313.jpg:1177230,IMG20261224175321.jpg:1231691,IMG20261224175402.jpg:1612034,IMG20261224175411.jpg:1478829,IMG20261224175529.jpg:1260565,IMG20261224175537.jpg:1206538,IMG20261224175621.jpg:1145136,IMG20261224175631.jpg:1346242,IMG20261224175717.jpg:1110230,IMG20261224175810.jpg:914228,IMG20261224175828.jpg:1476026,IMG20261224175842.jpg:1037234,IMG20261224175925.jpg:896569,IMG20261224175934.jpg:1396584,IMG20261224175948.jpg:792305,IMG20261224180020.jpg:1142167,IMG20261224180025.jpg:887950,IMG20261224180047.jpg:1011508",
+  "next_index": 1,
+  "catalog_rows": [
+    {
+      "id": "PRD-0001",
+      "sku": "CHA-REORS-STAN-F505",
+      "name": "REORSI 45W UK Charger CH-FC99",
+      "category": "Chargers & Cables",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "REORSI 45W UK Charger featuring dual USB+PD ports, safe charging, overheat protection, and a travel-friendly compact design.",
+      "specs": "45W, Dual Port (USB+PD), UK Plug",
+      "colors": "Black",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141264/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141266/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img2.png",
+      "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141268/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img3.png",
+      "image4": "",
+      "image5": ""
+    }
+  ],
+  "audit_rows": [
+    {
+      "id": "PRD-0001",
+      "sku": "CHA-REORS-STAN-F505",
+      "name": "REORSI 45W UK Charger CH-FC99",
+      "cloudinary_folder": "catalog_20261224_2037/chargers_cables",
+      "photos_used": 3,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "All images display the REORSI 45W UK Charger CH-FC99 with dual port USB+PD in black color, matching all specifications accurately."
+    }
+  ],
+  "error_rows": [],
+  "retry_queue": [],
+  "retry_index": 0,
+  "sheet_url": "",
+  "sheet_title": "",
+  "run_state": "running",
+  "rendered_items": [
+    {
+      "prod_id": "PRD-0001",
+      "title": "PRD-0001 \u2014 REORSI 45W UK Charger CH-FC99 [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/chargers_cables",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141264/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141266/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img2.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141268/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img3.png"
+      ],
+      "row": {
+        "id": "PRD-0001",
+        "sku": "CHA-REORS-STAN-F505",
+        "name": "REORSI 45W UK Charger CH-FC99",
+        "category": "Chargers & Cables",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "REORSI 45W UK Charger featuring dual USB+PD ports, safe charging, overheat protection, and a travel-friendly compact design.",
+        "specs": "45W, Dual Port (USB+PD), UK Plug",
+        "colors": "Black",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141264/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141266/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img2.png",
+        "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141268/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img3.png",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\d0be27059a8df385\\images\\PRD-0001_img1.png",
+        ".catalog_checkpoints\\d0be27059a8df385\\images\\PRD-0001_img2.png",
+        ".catalog_checkpoints\\d0be27059a8df385\\images\\PRD-0001_img3.png"
+      ]
+    }
+  ]
+}

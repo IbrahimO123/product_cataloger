@@ -1,0 +1,12 @@
+streamlit
+google-genai
+pydantic
+cloudinary
+gspread
+google-auth
+rembg
+pillow
+requests
+python-dotenv
+pandas
+openpyxl

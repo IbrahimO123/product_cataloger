@@ -1,0 +1,508 @@
+{
+  "signature": "catalog_20261224_2112|auto_clean|Smart AI grouping (Gemini \u2014 best for front/back/side & spec shots)|True|True|True|True|9|IMG20261224175221.jpg:1224893,IMG20261224175230.jpg:1219858,IMG20261224175245.jpg:1257409,IMG20261224175313.jpg:1177230,IMG20261224175321.jpg:1231691,IMG20261224175402.jpg:1612034,IMG20261224175411.jpg:1478829,IMG20261224175529.jpg:1260565,IMG20261224175537.jpg:1206538,IMG20261224175621.jpg:1145136,IMG20261224175631.jpg:1346242,IMG20261224175717.jpg:1110230,IMG20261224175810.jpg:914228,IMG20261224175828.jpg:1476026,IMG20261224175842.jpg:1037234,IMG20261224175925.jpg:896569,IMG20261224175934.jpg:1396584,IMG20261224175948.jpg:792305,IMG20261224180020.jpg:1142167,IMG20261224180025.jpg:887950,IMG20261224180047.jpg:1011508",
+  "next_index": 8,
+  "catalog_rows": [
+    {
+      "id": "PRD-0001",
+      "sku": "CHA-REORS-STAN-F505",
+      "name": "REORSI 45W UK Charger CH-FC99",
+      "category": "Chargers & Cables",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "REORSI 45W UK Charger featuring dual USB+PD ports, safe charging, overheat protection, and a travel-friendly compact design.",
+      "specs": "45W, Dual Port (USB+PD), UK Plug",
+      "colors": "Black",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141264/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141266/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img2.png",
+      "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141268/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img3.png",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0002",
+      "sku": "CHA-120WU-STAN-75DF",
+      "name": "120W USB-C Power Adapter and USB-C to Lightning Cable",
+      "category": "Chargers & Cables",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "Double fast charger with 120W USB-C power adapter and 1m USB-C to Lightning cable.",
+      "specs": "120W, Folding pins, 1m cable",
+      "colors": "White",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141415/catalog_20261224_2037/chargers_cables/PRD-0002_120W_USB-C_Power_Adapter_and_USB-C_to_Lightning_Cable_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141418/catalog_20261224_2037/chargers_cables/PRD-0002_120W_USB-C_Power_Adapter_and_USB-C_to_Lightning_Cable_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0003",
+      "sku": "CHA-16PRO-STAN-B2A2",
+      "name": "16 Pro Max 60W USB-C Power Adapter",
+      "category": "Chargers & Cables",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "60W USB-C Power Adapter with included USB-C to C Cable (1m), designed for fast and efficient charging.",
+      "specs": "60W USB-C Power Adapter, USB-C to C Cable (1m), Model PD-42",
+      "colors": "White",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141683/catalog_20261224_2037/chargers_cables/PRD-0003_16_Pro_Max_60W_USB-C_Power_Adapter_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141686/catalog_20261224_2037/chargers_cables/PRD-0003_16_Pro_Max_60W_USB-C_Power_Adapter_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0004",
+      "sku": "POW-ITELP-STAN-B7A8",
+      "name": "itel PowerPluse Fast Bundle 27000mAh",
+      "category": "Power Banks",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "FREE",
+      "sales_percent": 0.0,
+      "description": "itel 27000mAh large capacity power bank featuring digital display, universal compatibility, and bundled with an 18W QC fast charger.",
+      "specs": "27000mAh capacity, 18W QC Fast Charger included",
+      "colors": "Black",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141932/catalog_20261224_2037/power_banks/PRD-0004_itel_PowerPluse_Fast_Bundle_27000mAh_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141935/catalog_20261224_2037/power_banks/PRD-0004_itel_PowerPluse_Fast_Bundle_27000mAh_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0005",
+      "sku": "POW-ORAIM-3000-BFD5",
+      "name": "Oraimo PowerNova Q31 30000mAh Power Bank",
+      "category": "Power Banks",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "Oraimo PowerNova Q31 22.5W Fast Charging Power Bank with 30000mAh capacity, smart digital display, AniFast technology, and PD3.0 & QC3.0 compatibility.",
+      "specs": "30000mAh (111Wh), 22.5W Fast Charging, PD3.0 & QC3.0, Smart Digital Display, Input Type-C, Multi-USB Output",
+      "colors": "Black",
+      "variants": "30000mAh",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142211/catalog_20261224_2037/power_banks/PRD-0005_Oraimo_PowerNova_Q31_30000mAh_Power_Bank_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142216/catalog_20261224_2037/power_banks/PRD-0005_Oraimo_PowerNova_Q31_30000mAh_Power_Bank_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0006",
+      "sku": "AUD-ORAIM-STAN-D6AF",
+      "name": "oraimo SpaceBuds 2 OTW-631",
+      "category": "Audio",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "AI-Powered wireless earbuds featuring 52dB Hybrid Noise Cancellation and HavyBass technology for immersive sound.",
+      "specs": "ANC 52dB Hybrid Noise Cancellation, Bluetooth V5.0, HavyBass, 365 Days Warranty",
+      "colors": "Black",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142474/catalog_20261224_2037/audio/PRD-0006_oraimo_SpaceBuds_2_OTW-631_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142476/catalog_20261224_2037/audio/PRD-0006_oraimo_SpaceBuds_2_OTW-631_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0007",
+      "sku": "AUD-ORAIM-STAN-F714",
+      "name": "Oraimo SpaceBuds Lite OTW-324",
+      "category": "Audio",
+      "price": 20000.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "True Wireless Earbuds with HavyBass technology, Sound360 Spatial Audio, smart earbud finder, and up to 40-hour long playtime.",
+      "specs": "Bluetooth v5.4, Range 10m, Playtime Up to 7 hours + 33 hours from case, Type-C charging",
+      "colors": "Black",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142734/catalog_20261224_2037/audio/PRD-0007_Oraimo_SpaceBuds_Lite_OTW-324_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142737/catalog_20261224_2037/audio/PRD-0007_Oraimo_SpaceBuds_Lite_OTW-324_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0008",
+      "sku": "AUD-CK129-STAN-B2EB",
+      "name": "CK-129 Wireless Headset",
+      "category": "Audio",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "Enjoy the wireless headset CK-129 with stable connection, extendable, foldable and portable design, featuring LED light effects and comfortable over-ear cushions.",
+      "specs": "Wireless V5.3+EDR, 10M transmission range, 200mAh battery, 40mm speaker diameter, 32 ohm impedance, 20Hz-20KHz frequency response",
+      "colors": "Black, Silver, Beige",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143132/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143135/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img2.png",
+      "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143138/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img3.png",
+      "image4": "",
+      "image5": ""
+    }
+  ],
+  "audit_rows": [
+    {
+      "id": "PRD-0001",
+      "sku": "CHA-REORS-STAN-F505",
+      "name": "REORSI 45W UK Charger CH-FC99",
+      "cloudinary_folder": "catalog_20261224_2037/chargers_cables",
+      "photos_used": 3,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "All images display the REORSI 45W UK Charger CH-FC99 with dual port USB+PD in black color, matching all specifications accurately."
+    },
+    {
+      "id": "PRD-0002",
+      "sku": "CHA-120WU-STAN-75DF",
+      "name": "120W USB-C Power Adapter and USB-C to Lightning Cable",
+      "cloudinary_folder": "catalog_20261224_2037/chargers_cables",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "The product packaging clearly displays 120W USB-C Power Adapter, USB-C to Lightning Cable, white color, folding pins, and 1m cable specifications across both images."
+    },
+    {
+      "id": "PRD-0003",
+      "sku": "CHA-16PRO-STAN-B2A2",
+      "name": "16 Pro Max 60W USB-C Power Adapter",
+      "cloudinary_folder": "catalog_20261224_2037/chargers_cables",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "The product packaging clearly shows '16 Pro Max', '60W USB-C Power Adapter', 'USB-C to C Cable', and model information matching all specified details."
+    },
+    {
+      "id": "PRD-0004",
+      "sku": "POW-ITELP-STAN-B7A8",
+      "name": "itel PowerPluse Fast Bundle 27000mAh",
+      "cloudinary_folder": "catalog_20261224_2037/power_banks",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "The images show the front and back of the itel PowerPluse Fast Bundle 27000mAh power bank box, matching the brand, name, category, black color, capacity, and included 18W QC fast charger bundle specs exactly."
+    },
+    {
+      "id": "PRD-0005",
+      "sku": "POW-ORAIM-3000-BFD5",
+      "name": "Oraimo PowerNova Q31 30000mAh Power Bank",
+      "cloudinary_folder": "catalog_20261224_2037/power_banks",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "Both front and back images clearly display the Oraimo PowerNova Q31 30000mAh Power Bank, matching all requested specifications, color, and branding."
+    },
+    {
+      "id": "PRD-0006",
+      "sku": "AUD-ORAIM-STAN-D6AF",
+      "name": "oraimo SpaceBuds 2 OTW-631",
+      "cloudinary_folder": "catalog_20261224_2037/audio",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "The photos show the front and back packaging of the oraimo SpaceBuds 2 OTW-631 in black, with all requested specifications such as ANC 52dB Hybrid Noise Cancellation, Bluetooth V5.0, HavyBass, and 365 Days Warranty explicitly visible and matching."
+    },
+    {
+      "id": "PRD-0007",
+      "sku": "AUD-ORAIM-STAN-F714",
+      "name": "Oraimo SpaceBuds Lite OTW-324",
+      "cloudinary_folder": "catalog_20261224_2037/audio",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "The provided images show the front and back of the Oraimo SpaceBuds Lite OTW-324 packaging in black color, matching all specified features including Bluetooth v5.4, 7h+33h playtime, HavyBass, and Type-C charging."
+    },
+    {
+      "id": "PRD-0008",
+      "sku": "AUD-CK129-STAN-B2EB",
+      "name": "CK-129 Wireless Headset",
+      "cloudinary_folder": "catalog_20261224_2037/audio",
+      "photos_used": 3,
+      "status": "NEEDS_REVIEW",
+      "confidence_score": 85,
+      "reason": "The photos show the CK-129 wireless headset packaging which lists Bluetooth version V5.3+EDR on the side panel (image 2), but image 3 lists 'Wireless V5.0' under technical details, showing a minor specification discrepancy between different sides of the box packaging."
+    }
+  ],
+  "error_rows": [],
+  "retry_queue": [],
+  "retry_index": 0,
+  "sheet_url": "",
+  "sheet_title": "",
+  "run_state": "running",
+  "rendered_items": [
+    {
+      "prod_id": "PRD-0001",
+      "title": "PRD-0001 \u2014 REORSI 45W UK Charger CH-FC99 [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/chargers_cables",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141264/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141266/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img2.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141268/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img3.png"
+      ],
+      "row": {
+        "id": "PRD-0001",
+        "sku": "CHA-REORS-STAN-F505",
+        "name": "REORSI 45W UK Charger CH-FC99",
+        "category": "Chargers & Cables",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "REORSI 45W UK Charger featuring dual USB+PD ports, safe charging, overheat protection, and a travel-friendly compact design.",
+        "specs": "45W, Dual Port (USB+PD), UK Plug",
+        "colors": "Black",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141264/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141266/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img2.png",
+        "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141268/catalog_20261224_2037/chargers_cables/PRD-0001_REORSI_45W_UK_Charger_CH-FC99_img3.png",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0001_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0001_img2.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0001_img3.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0002",
+      "title": "PRD-0002 \u2014 120W USB-C Power Adapter and USB-C to Lightning Cable [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/chargers_cables",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141415/catalog_20261224_2037/chargers_cables/PRD-0002_120W_USB-C_Power_Adapter_and_USB-C_to_Lightning_Cable_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141418/catalog_20261224_2037/chargers_cables/PRD-0002_120W_USB-C_Power_Adapter_and_USB-C_to_Lightning_Cable_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0002",
+        "sku": "CHA-120WU-STAN-75DF",
+        "name": "120W USB-C Power Adapter and USB-C to Lightning Cable",
+        "category": "Chargers & Cables",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "Double fast charger with 120W USB-C power adapter and 1m USB-C to Lightning cable.",
+        "specs": "120W, Folding pins, 1m cable",
+        "colors": "White",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141415/catalog_20261224_2037/chargers_cables/PRD-0002_120W_USB-C_Power_Adapter_and_USB-C_to_Lightning_Cable_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141418/catalog_20261224_2037/chargers_cables/PRD-0002_120W_USB-C_Power_Adapter_and_USB-C_to_Lightning_Cable_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0002_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0002_img2.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0003",
+      "title": "PRD-0003 \u2014 16 Pro Max 60W USB-C Power Adapter [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/chargers_cables",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141683/catalog_20261224_2037/chargers_cables/PRD-0003_16_Pro_Max_60W_USB-C_Power_Adapter_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141686/catalog_20261224_2037/chargers_cables/PRD-0003_16_Pro_Max_60W_USB-C_Power_Adapter_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0003",
+        "sku": "CHA-16PRO-STAN-B2A2",
+        "name": "16 Pro Max 60W USB-C Power Adapter",
+        "category": "Chargers & Cables",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "60W USB-C Power Adapter with included USB-C to C Cable (1m), designed for fast and efficient charging.",
+        "specs": "60W USB-C Power Adapter, USB-C to C Cable (1m), Model PD-42",
+        "colors": "White",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141683/catalog_20261224_2037/chargers_cables/PRD-0003_16_Pro_Max_60W_USB-C_Power_Adapter_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141686/catalog_20261224_2037/chargers_cables/PRD-0003_16_Pro_Max_60W_USB-C_Power_Adapter_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0003_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0003_img2.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0004",
+      "title": "PRD-0004 \u2014 itel PowerPluse Fast Bundle 27000mAh [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/power_banks",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141932/catalog_20261224_2037/power_banks/PRD-0004_itel_PowerPluse_Fast_Bundle_27000mAh_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141935/catalog_20261224_2037/power_banks/PRD-0004_itel_PowerPluse_Fast_Bundle_27000mAh_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0004",
+        "sku": "POW-ITELP-STAN-B7A8",
+        "name": "itel PowerPluse Fast Bundle 27000mAh",
+        "category": "Power Banks",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "FREE",
+        "sales_percent": 0.0,
+        "description": "itel 27000mAh large capacity power bank featuring digital display, universal compatibility, and bundled with an 18W QC fast charger.",
+        "specs": "27000mAh capacity, 18W QC Fast Charger included",
+        "colors": "Black",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141932/catalog_20261224_2037/power_banks/PRD-0004_itel_PowerPluse_Fast_Bundle_27000mAh_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798141935/catalog_20261224_2037/power_banks/PRD-0004_itel_PowerPluse_Fast_Bundle_27000mAh_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0004_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0004_img2.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0005",
+      "title": "PRD-0005 \u2014 Oraimo PowerNova Q31 30000mAh Power Bank [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/power_banks",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142211/catalog_20261224_2037/power_banks/PRD-0005_Oraimo_PowerNova_Q31_30000mAh_Power_Bank_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142216/catalog_20261224_2037/power_banks/PRD-0005_Oraimo_PowerNova_Q31_30000mAh_Power_Bank_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0005",
+        "sku": "POW-ORAIM-3000-BFD5",
+        "name": "Oraimo PowerNova Q31 30000mAh Power Bank",
+        "category": "Power Banks",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "Oraimo PowerNova Q31 22.5W Fast Charging Power Bank with 30000mAh capacity, smart digital display, AniFast technology, and PD3.0 & QC3.0 compatibility.",
+        "specs": "30000mAh (111Wh), 22.5W Fast Charging, PD3.0 & QC3.0, Smart Digital Display, Input Type-C, Multi-USB Output",
+        "colors": "Black",
+        "variants": "30000mAh",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142211/catalog_20261224_2037/power_banks/PRD-0005_Oraimo_PowerNova_Q31_30000mAh_Power_Bank_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142216/catalog_20261224_2037/power_banks/PRD-0005_Oraimo_PowerNova_Q31_30000mAh_Power_Bank_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0005_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0005_img2.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0006",
+      "title": "PRD-0006 \u2014 oraimo SpaceBuds 2 OTW-631 [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/audio",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142474/catalog_20261224_2037/audio/PRD-0006_oraimo_SpaceBuds_2_OTW-631_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142476/catalog_20261224_2037/audio/PRD-0006_oraimo_SpaceBuds_2_OTW-631_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0006",
+        "sku": "AUD-ORAIM-STAN-D6AF",
+        "name": "oraimo SpaceBuds 2 OTW-631",
+        "category": "Audio",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "AI-Powered wireless earbuds featuring 52dB Hybrid Noise Cancellation and HavyBass technology for immersive sound.",
+        "specs": "ANC 52dB Hybrid Noise Cancellation, Bluetooth V5.0, HavyBass, 365 Days Warranty",
+        "colors": "Black",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142474/catalog_20261224_2037/audio/PRD-0006_oraimo_SpaceBuds_2_OTW-631_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142476/catalog_20261224_2037/audio/PRD-0006_oraimo_SpaceBuds_2_OTW-631_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0006_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0006_img2.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0007",
+      "title": "PRD-0007 \u2014 Oraimo SpaceBuds Lite OTW-324 [VERIFIED | 100%]",
+      "folder": "catalog_20261224_2037/audio",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142734/catalog_20261224_2037/audio/PRD-0007_Oraimo_SpaceBuds_Lite_OTW-324_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142737/catalog_20261224_2037/audio/PRD-0007_Oraimo_SpaceBuds_Lite_OTW-324_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0007",
+        "sku": "AUD-ORAIM-STAN-F714",
+        "name": "Oraimo SpaceBuds Lite OTW-324",
+        "category": "Audio",
+        "price": 20000.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "True Wireless Earbuds with HavyBass technology, Sound360 Spatial Audio, smart earbud finder, and up to 40-hour long playtime.",
+        "specs": "Bluetooth v5.4, Range 10m, Playtime Up to 7 hours + 33 hours from case, Type-C charging",
+        "colors": "Black",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142734/catalog_20261224_2037/audio/PRD-0007_Oraimo_SpaceBuds_Lite_OTW-324_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798142737/catalog_20261224_2037/audio/PRD-0007_Oraimo_SpaceBuds_Lite_OTW-324_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0007_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0007_img2.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0008",
+      "title": "PRD-0008 \u2014 CK-129 Wireless Headset [NEEDS_REVIEW | 85%]",
+      "folder": "catalog_20261224_2037/audio",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143132/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143135/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img2.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143138/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img3.png"
+      ],
+      "row": {
+        "id": "PRD-0008",
+        "sku": "AUD-CK129-STAN-B2EB",
+        "name": "CK-129 Wireless Headset",
+        "category": "Audio",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "Enjoy the wireless headset CK-129 with stable connection, extendable, foldable and portable design, featuring LED light effects and comfortable over-ear cushions.",
+        "specs": "Wireless V5.3+EDR, 10M transmission range, 200mAh battery, 40mm speaker diameter, 32 ohm impedance, 20Hz-20KHz frequency response",
+        "colors": "Black, Silver, Beige",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143132/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143135/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img2.png",
+        "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798143138/catalog_20261224_2037/audio/PRD-0008_CK-129_Wireless_Headset_img3.png",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0008_img1.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0008_img2.png",
+        ".catalog_checkpoints\\87041402f0d470ed\\images\\PRD-0008_img3.png"
+      ]
+    }
+  ]
+}

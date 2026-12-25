@@ -1,0 +1,142 @@
+{
+  "signature": "catalog_20261224_1928|auto_clean|Smart AI grouping (Gemini \u2014 best for front/back/side & spec shots)|True|True|True|True|0|",
+  "next_index": 3,
+  "catalog_rows": [
+    {
+      "id": "PRD-0002",
+      "sku": "CHA-60WUS-STAN-7357",
+      "name": "60W USB-C Power Adapter and USB-C to C Cable PD-42",
+      "category": "Chargers & Cables",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "",
+      "sales_percent": 0.0,
+      "description": "60W USB-C Power Adapter with USB-C to C Cable (1m) designed for fast charging.",
+      "specs": "60W Power, USB-C Port, 1m USB-C to C Cable",
+      "colors": "White",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136651/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136653/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img2.png",
+      "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136654/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img3.png",
+      "image4": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136655/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img4.png",
+      "image5": ""
+    },
+    {
+      "id": "PRD-0003",
+      "sku": "POW-ITELP-STAN-5F8F",
+      "name": "Itel PowerPluse Fast Bundle 27000mAh Power Bank",
+      "category": "Power Banks",
+      "price": 0.0,
+      "quantity": 1,
+      "tag": "FREE",
+      "sales_percent": 0.0,
+      "description": "Itel PowerPluse Fast Bundle featuring a 27000mAh 22.5W PD3.0 & QC3.0 Power Bank with an included 18W QC Fast Charger.",
+      "specs": "27000mAh, 22.5W PD3.0 & QC3.0, 18W QC Fast Charger Included",
+      "colors": "Black",
+      "variants": "Standard",
+      "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136879/catalog_20261224_1908/power-banks/PRD-0003_Itel_PowerPluse_Fast_Bundle_27000mAh_Powe_img1.png",
+      "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136880/catalog_20261224_1908/power-banks/PRD-0003_Itel_PowerPluse_Fast_Bundle_27000mAh_Powe_img2.png",
+      "image3": "",
+      "image4": "",
+      "image5": ""
+    }
+  ],
+  "audit_rows": [
+    {
+      "id": "PRD-0002",
+      "sku": "CHA-60WUS-STAN-7357",
+      "name": "60W USB-C Power Adapter and USB-C to C Cable PD-42",
+      "cloudinary_folder": "catalog_20261224_1908/chargers-cables",
+      "photos_used": 4,
+      "status": "NEEDS_REVIEW",
+      "confidence_score": 10,
+      "reason": "The provided images show two completely different products. Images 1 and 2 show a '120W Double Fast Charger' with a USB-C to Lightning cable. Images 3 and 4 show a '60W USB-C Power Adapter and USB-C to C Cable' labeled '16 Pro Max'. This is a mismatch in wattage, cable type, and product branding."
+    },
+    {
+      "id": "PRD-0003",
+      "sku": "POW-ITELP-STAN-5F8F",
+      "name": "Itel PowerPluse Fast Bundle 27000mAh Power Bank",
+      "cloudinary_folder": "catalog_20261224_1908/power-banks",
+      "photos_used": 2,
+      "status": "VERIFIED",
+      "confidence_score": 100,
+      "reason": "The images clearly display the Itel PowerPluse Fast Bundle 27000mAh Power Bank box showing the correct black power bank, specifications of 27000mAh, 22.5W PD3.0 & QC3.0, and the included 18W QC fast charger."
+    }
+  ],
+  "error_rows": [],
+  "retry_queue": [],
+  "retry_index": 0,
+  "sheet_url": "",
+  "sheet_title": "",
+  "run_state": "idle",
+  "rendered_items": [
+    {
+      "prod_id": "PRD-0002",
+      "title": "PRD-0002 \u2014 60W USB-C Power Adapter and USB-C to C Cable PD-42 [NEEDS_REVIEW | 10%]",
+      "folder": "catalog_20261224_1908/chargers-cables",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136651/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136653/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img2.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136654/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img3.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136655/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img4.png"
+      ],
+      "row": {
+        "id": "PRD-0002",
+        "sku": "CHA-60WUS-STAN-7357",
+        "name": "60W USB-C Power Adapter and USB-C to C Cable PD-42",
+        "category": "Chargers & Cables",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "",
+        "sales_percent": 0.0,
+        "description": "60W USB-C Power Adapter with USB-C to C Cable (1m) designed for fast charging.",
+        "specs": "60W Power, USB-C Port, 1m USB-C to C Cable",
+        "colors": "White",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136651/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136653/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img2.png",
+        "image3": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136654/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img3.png",
+        "image4": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136655/catalog_20261224_1908/chargers-cables/PRD-0002_60W_USB-C_Power_Adapter_and_USB-C_to_C_Ca_img4.png",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\c8b44366465b0e24\\images\\PRD-0002_img1.png",
+        ".catalog_checkpoints\\c8b44366465b0e24\\images\\PRD-0002_img2.png",
+        ".catalog_checkpoints\\c8b44366465b0e24\\images\\PRD-0002_img3.png",
+        ".catalog_checkpoints\\c8b44366465b0e24\\images\\PRD-0002_img4.png"
+      ]
+    },
+    {
+      "prod_id": "PRD-0003",
+      "title": "PRD-0003 \u2014 Itel PowerPluse Fast Bundle 27000mAh Power Bank [VERIFIED | 100%]",
+      "folder": "catalog_20261224_1908/power-banks",
+      "urls": [
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136879/catalog_20261224_1908/power-banks/PRD-0003_Itel_PowerPluse_Fast_Bundle_27000mAh_Powe_img1.png",
+        "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136880/catalog_20261224_1908/power-banks/PRD-0003_Itel_PowerPluse_Fast_Bundle_27000mAh_Powe_img2.png"
+      ],
+      "row": {
+        "id": "PRD-0003",
+        "sku": "POW-ITELP-STAN-5F8F",
+        "name": "Itel PowerPluse Fast Bundle 27000mAh Power Bank",
+        "category": "Power Banks",
+        "price": 0.0,
+        "quantity": 1,
+        "tag": "FREE",
+        "sales_percent": 0.0,
+        "description": "Itel PowerPluse Fast Bundle featuring a 27000mAh 22.5W PD3.0 & QC3.0 Power Bank with an included 18W QC Fast Charger.",
+        "specs": "27000mAh, 22.5W PD3.0 & QC3.0, 18W QC Fast Charger Included",
+        "colors": "Black",
+        "variants": "Standard",
+        "image1": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136879/catalog_20261224_1908/power-banks/PRD-0003_Itel_PowerPluse_Fast_Bundle_27000mAh_Powe_img1.png",
+        "image2": "https://res.cloudinary.com/ssbptnvp/image/upload/v1798136880/catalog_20261224_1908/power-banks/PRD-0003_Itel_PowerPluse_Fast_Bundle_27000mAh_Powe_img2.png",
+        "image3": "",
+        "image4": "",
+        "image5": ""
+      },
+      "image_paths": [
+        ".catalog_checkpoints\\c8b44366465b0e24\\images\\PRD-0003_img1.png",
+        ".catalog_checkpoints\\c8b44366465b0e24\\images\\PRD-0003_img2.png"
+      ]
+    }
+  ]
+}
