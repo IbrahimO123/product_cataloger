@@ -23,3 +23,5 @@ service_account*.json
 inbox_photos/
 .catalog_checkpoints/
 *.tmp
+.env
+service_account.json
