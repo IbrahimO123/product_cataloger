@@ -49,6 +49,13 @@ _BRAND_WORDS = {
 }
 
 
+# Camera / chat-app filenames (IMG_1234, IMG-20261224-WA0003) are not model codes.
+_CAMERA_NAME_RE = re.compile(r"(?<![a-z])(?:img|dsc[nf]?|pxl|mvimg)(?:[-_ ]?(?:wa)?\d+)+")
+
+# Words that precede a number on labels without naming a model ("USB 20", "up to 22").
+_NON_MODEL_PREFIXES = {"to", "up", "usb", "input", "output", "in", "out", "dc", "ac", "ip"}
+
+
 def _item_name(item: Any) -> str:
     return str(getattr(item, "name", None) or item or "").strip()
 
@@ -117,7 +124,8 @@ def _stem_tokens(filename: str) -> set[str]:
 
 def _extract_text_discriminators(text: str) -> dict[str, set[str]]:
     """Pull brand, model codes, capacities (mAh/Wh), and wattages from label/filename text."""
-    src = (text or "").lower()
+    src = _CAMERA_NAME_RE.sub(" ", (text or "").lower())
+    src = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", src)  # 10,000mAh -> 10000mAh
     brands = {b for b in _BRAND_WORDS if re.search(rf"\b{re.escape(b)}\b", src)}
 
     capacities = {
@@ -126,12 +134,13 @@ def _extract_text_discriminators(text: str) -> dict[str, set[str]]:
     }
     wattages = {
         re.sub(r"\s+", "", m.group(0))
-        for m in re.finditer(r"\d{1,3}\s*w(?![a-z])", src)
+        for m in re.finditer(r"(?<![\d.])\d{1,3}(?:\.\d+)?\s*w(?![a-z])", src)
     }
     models = {
         re.sub(r"[\s_-]+", "", m.group(0))
         for m in re.finditer(r"\b[a-z]{2,6}[-_ ]?\d{2,5}[a-z0-9]*\b", src)
         if not re.fullmatch(r"(?:img|dsc|pxl|photo|pic|view|front|back|side)\d*", m.group(0))
+        and re.match(r"[a-z]+", m.group(0)).group(0) not in _NON_MODEL_PREFIXES
         and not re.fullmatch(r"\d{3,6}(?:mah|wh)", re.sub(r"[\s_-]+", "", m.group(0)))
         and not re.fullmatch(r"\d{1,3}w", re.sub(r"[\s_-]+", "", m.group(0)))
     }
