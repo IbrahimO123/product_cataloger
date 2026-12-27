@@ -3,6 +3,7 @@ import io
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -66,12 +67,50 @@ def _resolve_oauth_paths(
     return Path(secrets_raw), Path(token_raw)
 
 
+def _is_headless_auth_enabled(headless: bool | None = None) -> bool:
+    if headless is not None:
+        return headless
+    return os.getenv("GOOGLE_OAUTH_HEADLESS", "").strip().lower() in {"1", "true", "yes"}
+
+
+def _authorize_flow(flow: InstalledAppFlow, headless: bool) -> Credentials:
+    if not headless:
+        try:
+            return flow.run_local_server(port=0, prompt="consent")
+        except Exception:
+            pass
+
+    flow.redirect_uri = "http://localhost:8080/"
+    auth_url, _ = flow.authorization_url(
+        access_type="offline",
+        include_granted_scopes="true",
+        prompt="consent",
+    )
+    print("\nOpen this URL in a browser to authorize Google Sheets/Drive access:\n")
+    print(auth_url)
+    print("\nAfter approving, paste either the full redirected URL or the 'code' value:")
+    raw_input_val = input("> ").strip()
+
+    code = raw_input_val
+    if "://" in raw_input_val:
+        parsed = urlparse(raw_input_val)
+        codes = parse_qs(parsed.query).get("code")
+        if codes:
+            code = codes[0]
+    elif "code=" in raw_input_val:
+        code = parse_qs(raw_input_val).get("code", [raw_input_val])[0]
+
+    flow.fetch_token(code=code)
+    return flow.credentials
+
+
 def load_oauth_credentials(
     client_secrets_file: str | None = None,
     token_file: str | None = None,
     scopes: list[str] | None = None,
+    headless: bool | None = None,
 ) -> Credentials:
-    """Load, refresh, or interactively authorize OAuth user credentials for Drive/Sheets."""
+    """Load, refresh, or authorize OAuth user credentials for Drive/Sheets."""
     active_scopes = scopes or SCOPES
     secrets_path, token_path = _resolve_oauth_paths(client_secrets_file, token_file)
 
@@ -89,7 +128,7 @@ def load_oauth_credentials(
                 "and set GOOGLE_OAUTH_CLIENT_SECRETS_FILE (or place it at credentials.json)."
             )
         flow = InstalledAppFlow.from_client_secrets_file(str(secrets_path), scopes=active_scopes)
-        creds = flow.run_local_server(port=0, prompt="consent")
+        creds = _authorize_flow(flow, headless=_is_headless_auth_enabled(headless))
 
     token_path.parent.mkdir(parents=True, exist_ok=True)
     token_path.write_text(creds.to_json(), encoding="utf-8")
@@ -99,11 +138,13 @@ def load_oauth_credentials(
 def _build_sheets_and_drive_clients(
     client_secrets_file: str | None = None,
     token_file: str | None = None,
+    headless: bool | None = None,
 ):
     creds = load_oauth_credentials(
         client_secrets_file=client_secrets_file,
         token_file=token_file,
         scopes=SCOPES,
+        headless=headless,
     )
     sheets = build("sheets", "v4", credentials=creds, cache_discovery=False)
     drive = build("drive", "v3", credentials=creds, cache_discovery=False)
@@ -119,12 +160,9 @@ def create_new_google_sheet(
     fail_on_duplicate_sku: bool = False,
     client_secrets_file: str | None = None,
     token_file: str | None = None,
+    headless: bool | None = None,
 ) -> str:
-    """Create and populate a Google Sheet in the authenticated user's Google Drive.
-
-    `service_account_file` is accepted for backward compatibility with existing callers
-    in `ui_sections.py` and intentionally ignored in favor of OAuth user credentials.
-    """
+    """Create and populate a Google Sheet in the authenticated user's Google Drive."""
     _ = service_account_file
 
     if fail_on_duplicate_sku:
@@ -135,6 +173,7 @@ def create_new_google_sheet(
     sheets, drive = _build_sheets_and_drive_clients(
         client_secrets_file=client_secrets_file,
         token_file=token_file,
+        headless=headless,
     )
 
     created = (
