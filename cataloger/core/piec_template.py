@@ -15,6 +15,7 @@ from PIL import Image, ImageEnhance, ImageOps
 
 from cataloger.core.group_overrides import resolve_spec_note
 from cataloger.core.product_grouping import order_product_views
+from cataloger.core.studio_image import box_studio_shot
 
 PIEC_COLUMNS: list[str] = [
     "id",
@@ -126,14 +127,31 @@ def _clean_color_text(raw_colors: str, known_colors: list[str]) -> str:
         return "Black"
     cleaned_parts: list[str] = []
     for part in re.split(r"[|;,]", text):
-        piece = part.split(":", 1)[0].strip()
+        piece, _, hex_code = (x.strip() for x in part.partition(":"))
         if not piece:
             continue
         matched = next((c for c in known_colors if c.lower() == piece.lower()), None)
         val = matched or piece.title()
+        if re.fullmatch(r"#[0-9A-Fa-f]{6}", hex_code):
+            val = f"{val}:{hex_code}"
         if val not in cleaned_parts:
             cleaned_parts.append(val)
-    return ", ".join(cleaned_parts) if cleaned_parts else "Black"
+    return " | ".join(cleaned_parts) if cleaned_parts else "Black"
+
+
+def format_specs(value: Any) -> str:
+    """PIEC specs layout: 'Key: value | Key: value'.
+
+    Commas are left alone because they belong inside values ("5V=3A, 9V=2A").
+    """
+    if isinstance(value, dict):
+        parts = [f"{k}: {', '.join(map(str, v)) if isinstance(v, list) else v}" for k, v in value.items() if v]
+    elif isinstance(value, list):
+        parts = [str(v) for v in value]
+    else:
+        parts = re.split(r"\s*(?:\||;|\r?\n)\s*", str(value or ""))
+    cleaned = [p.strip(" \t-*\u2022") for p in parts]
+    return " | ".join(p for p in cleaned if p)
 
 
 def record_user_corrections(
@@ -217,6 +235,8 @@ def prepare_studio_snap_bytes(
     use_rembg: bool = True,
     rembg_model: str = "u2net",
     white_bg: bool = True,
+    client: Any = None,
+    model_id: str = DEFAULT_GEMINI_MODEL,
 ) -> tuple[bytes, str]:
     """
     Returns (png_bytes, mode_used).
@@ -224,6 +244,11 @@ def prepare_studio_snap_bytes(
     and falls back to Pillow studio cleanup with an explicit reason if rembg fails.
     """
     mode_used = "pillow_studio"
+    # Boxed products: straighten and crop. A cutout can erase parts of the packaging.
+    boxed = box_studio_shot(raw, client, model_id)
+    if boxed is not None:
+        return boxed, "package_crop"
+
     with Image.open(io.BytesIO(raw)) as img:
         img = ImageOps.exif_transpose(img)
         w, h = img.size
@@ -248,7 +273,9 @@ def prepare_studio_snap_bytes(
                     removed = remove(buf_in.getvalue(), session=session)
                     with Image.open(io.BytesIO(removed)) as cut_img:
                         working = cut_img.convert("RGBA")
-                    bbox = working.getbbox()
+                    alpha = working.getchannel("A").point(lambda a: 0 if a < 40 else a)
+                    working.putalpha(alpha)
+                    bbox = alpha.getbbox()
                     if bbox:
                         cropped = working.crop(bbox)
                         cw, ch = cropped.size
@@ -299,8 +326,8 @@ def _collect_vision_bytes(items: list[Any], cfg: dict[str, Any], limit: int = 5)
                     img = ImageOps.exif_transpose(img).convert("RGB")
                     w, h = img.size
                     longest = max(w, h)
-                    if longest > 1400:
-                        scale = 1400 / float(longest)
+                    if longest > 2200:
+                        scale = 2200 / float(longest)
                         img = img.resize(
                             (max(1, int(w * scale)), max(1, int(h * scale))),
                             Image.Resampling.LANCZOS,
@@ -364,7 +391,11 @@ def extract_product_with_gemini(
 
     byte_map = dict(cfg.get("upload_byte_map") or {})
     preferred = str(cfg.get("gemini_model") or os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
-    ordered_items = order_product_views(items[:5], byte_map=byte_map, client=client, model_id=preferred)
+    ordered_items = (
+        list(items[:5])
+        if cfg.get("keep_photo_order")
+        else order_product_views(items[:5], byte_map=byte_map, client=client, model_id=preferred)
+    )
     vision_images = _collect_vision_bytes(ordered_items, cfg, limit=5)
     if not vision_images:
         return {}, "fallback_no_bytes", "No image bytes available for Gemini Vision."
@@ -387,12 +418,11 @@ def extract_product_with_gemini(
         "Rules:\n"
         "- name: exact brand + product line + model/capacity/wattage as printed on the box.\n"
         f"- category: plural store category (e.g. {categories}).\n"
-        "- tag: promo badge visible on box such as 'FLASH', otherwise ''.\n"
+        "- tag: 8-12 lowercase search keywords, comma-separated (brand, model, capacity, type).\n"
         "- sales_percent: numeric string like '0' or '15'.\n"
-        "- description: specific 1-2 sentence retail summary citing actual tech/ratings from the photos.\n"
-        "- specs: concise comma-separated hardware specs & ratings from the box/device.\n"
-        "- colors: plain color name(s) like 'Black' (no hex codes).\n"
-        "- variants: capacity/wattage/model code (e.g. '10000mAh, 20W', 'OPB-1302', or 'Standard').\n"
+        "- description: 2-4 sentence retail description covering the main benefit, ports/features and warranty.\n"
+        "- colors: colour of the product itself, not the box, e.g. 'Black' or 'Black | White'.\n"
+        "- variants: 'Standard (<capacity> / <wattage>)', e.g. 'Standard (20000mAh / 15W)', else 'Standard'.\n"
         f"Group hint: {group_key}\n"
         f"Operator note: {note or 'none'}\n"
     )
@@ -400,6 +430,17 @@ def extract_product_with_gemini(
         prompt += "Learned store edits:\n- " + "\n- ".join(notes) + "\n"
     if examples:
         prompt += "Approved catalog examples:\n" + json.dumps(examples, ensure_ascii=False) + "\n"
+
+    # Last, so older examples in learning memory cannot override the layout.
+    prompt += (
+        "\nSPECS FORMAT (mandatory): one string of 'Key: value' pairs separated by ' | '.\n"
+        "Order: Model, Capacity, Technology, each Input port, each Output port, Total Output, "
+        "Features, Included, Warranty. Give every port its own pair with its full ratings. Example:\n"
+        "Model: OPB-1302 | Capacity: 30000mAh (111Wh) | Input 1 (Type-C): 5V/3A, 15W Max | "
+        "Output 1 (USB-A): 5V/3A, 15W Max | Cable: 100cm Type-C Included | Warranty: 365 Days\n"
+        "The example shows layout only. Include only what is printed on these photos; "
+        "leave out any pair you cannot read, and never guess a value.\n"
+    )
 
     errors: list[str] = []
     try:
@@ -427,6 +468,7 @@ def extract_product_with_gemini(
                         break
                     keys = ("name", "category", "tag", "sales_percent", "description", "specs", "colors", "variants")
                     cleaned = {k: str(parsed.get(k) or "").strip() for k in keys}
+                    cleaned["specs"] = format_specs(parsed.get("specs"))
                     return cleaned, f"gemini:{model_id}", ""
                 except Exception as exc:
                     err_msg = f"Gemini ({model_id}) attempt {attempt + 1}/{max_retries_per_model} failed: {type(exc).__name__}: {exc}"
@@ -456,7 +498,7 @@ def build_piec_row(group_key: str, items: list[Any], cfg: dict[str, Any]) -> dic
     base_key = group_key.split(" [", 1)[0].strip()
     note = resolve_spec_note(cfg.get("group_spec_notes"), group_key, items)
 
-    ordered_items = order_product_views(
+    ordered_items = list(items[:5]) if cfg.get("keep_photo_order") else order_product_views(
         items[:5],
         byte_map=dict(cfg.get("upload_byte_map") or {}),
         client=cfg.get("client"),
@@ -481,16 +523,23 @@ def build_piec_row(group_key: str, items: list[Any], cfg: dict[str, Any]) -> dic
     except Exception:
         sales_percent = 0
 
+    # A price typed on the review screen is the selling price: no markup.
+    names = [str(getattr(x, "name", x)) for x in items]
+    entered_price = next((v for n in names if (v := (cfg.get("price_by_file") or {}).get(n))), None)
+    entered_stock = next((v for n in names if (v := (cfg.get("stock_by_file") or {}).get(n))), None)
+    if entered_price:
+        price = float(entered_price)
+
     row: dict[str, Any] = {
         "id": product_id,
         "name": name,
         "category": category,
         "price": price,
-        "quantity": int(cfg.get("default_quantity") or 1),
+        "quantity": int(entered_stock or cfg.get("default_quantity") or 1),
         "tag": ai.get("tag") or "",
         "sales_percent": sales_percent,
         "description": ai.get("description") or f"{name} product listing.",
-        "specs": ai.get("specs") or note,
+        "specs": format_specs(ai.get("specs") or note),
         "colors": _clean_color_text(ai.get("colors") or "", memory.get("color_names") or list(_KNOWN_COLORS)),
         "variants": ai.get("variants") or "Standard",
         "_ai_status": ai_status,
@@ -499,6 +548,20 @@ def build_piec_row(group_key: str, items: list[Any], cfg: dict[str, Any]) -> dic
     for i in range(1, 6):
         row[f"image{i}"] = media[i - 1] if i - 1 < len(media) else ""
     return row
+
+
+def rows_without_price(rows: list[Any]) -> list[str]:
+    """Names of products that must not be exported yet."""
+    missing = []
+    for row in normalize_piec_rows(rows):
+        text = re.sub(r"[^\d.]", "", str(row["price"]).split("-")[0])
+        try:
+            priced = float(text) > 0
+        except ValueError:
+            priced = False
+        if not priced:
+            missing.append(str(row["name"] or "(unnamed)"))
+    return missing
 
 
 def normalize_piec_rows(rows: list[Any]) -> list[dict[str, Any]]:
@@ -524,21 +587,38 @@ def normalize_piec_rows(rows: list[Any]) -> list[dict[str, Any]]:
     return out
 
 
+EXPORT_COLUMNS: list[str] = ["sale_percent" if c == "sales_percent" else c for c in PIEC_COLUMNS]
+
+
+def _export_rows(rows: list[Any]) -> list[dict[str, Any]]:
+    """Match the PIEC import template: blank id, 'sale_percent' as a fraction (15 -> 0.15)."""
+    out = []
+    for row in normalize_piec_rows(rows):
+        try:
+            sale = float(str(row["sales_percent"]).strip().rstrip("%") or 0)
+        except ValueError:
+            sale = 0.0
+        row["sale_percent"] = round(sale / 100, 4) if sale >= 1 else sale
+        row["id"] = ""
+        out.append({col: row[col] for col in EXPORT_COLUMNS})
+    return out
+
+
 def piec_rows_to_csv_bytes(rows: list[Any]) -> bytes:
-    normalized = normalize_piec_rows(rows)
+    normalized = _export_rows(rows)
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=PIEC_COLUMNS, extrasaction="ignore")
+    writer = csv.DictWriter(buf, fieldnames=EXPORT_COLUMNS, extrasaction="ignore")
     writer.writeheader()
     writer.writerows(normalized)
     return buf.getvalue().encode("utf-8")
 
 
 def piec_rows_to_excel_bytes(rows: list[Any]) -> tuple[bytes, str, str]:
-    normalized = normalize_piec_rows(rows)
+    normalized = _export_rows(rows)
     try:
         import pandas as pd  # type: ignore
 
-        df = pd.DataFrame(normalized, columns=PIEC_COLUMNS)
+        df = pd.DataFrame(normalized, columns=EXPORT_COLUMNS)
         for engine in ("openpyxl", "xlsxwriter"):
             try:
                 buf = io.BytesIO()

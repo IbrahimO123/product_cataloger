@@ -8,12 +8,13 @@ from typing import Any
 import streamlit as st
 
 from cataloger import ui_state
+from cataloger.core import product_grouping
 from cataloger.core.fast_cloudinary import UploadCache
 from cataloger.core.group_overrides import apply_group_overrides
 from cataloger.core.image_pipeline import group_uploads
 from cataloger.core.piec_template import DEFAULT_GEMINI_MODEL, build_piec_row, normalize_piec_rows
 from cataloger.core.product_grouping import group_product_views
-from cataloger.ui.batch_controls_ui import render_controls, render_group_preview
+from cataloger.ui.batch_controls_ui import render_controls
 from cataloger.ui.export_ui import render_items_and_exports
 from cataloger.ui.group_correction_ui import render_group_correction_panel
 from cataloger.ui.qc_ui import render_rendered_items
@@ -63,7 +64,7 @@ def _init_state() -> None:
         "max_retries": 2,
         "do_clear_images": True,
         "use_rembg": True,
-        "rembg_model": "u2net",
+        "rembg_model": "isnet-general-use",
         "bypass_upload_cache": False,
         "do_cloudinary": True,
         "do_export": False,
@@ -287,14 +288,15 @@ def main() -> None:
     upload_list = list(uploads or [])
     byte_map = _sync_upload_byte_map(upload_list)
     grouped = _group_photos(upload_list, byte_map)
-    render_group_preview(grouped)
-    render_group_correction_panel(grouped, sig)
-
+    if upload_list and client is not None and product_grouping.last_classification_failed:
+        st.warning("Gemini could not read the photos, so grouping may be wrong. Rerun before starting the batch.")
     sig_key = sig or "default"
     ov = (st.session_state.get("group_overrides_by_sig") or {}).get(sig_key)
     grouped, warnings = apply_group_overrides(grouped, ov, byte_map=byte_map)
     for warning in warnings:
         st.warning(warning)
+    render_group_correction_panel(grouped, sig)
+    ov = (st.session_state.get("group_overrides_by_sig") or {}).get(sig_key) or {}
 
     worker_config = {
         **(st.session_state.get("worker_config") or {}),
@@ -314,7 +316,11 @@ def main() -> None:
         "currency_code": str(st.session_state["currency_code"]),
         "upload_cache": st.session_state["upload_cache"],
         "upload_byte_map": byte_map,
-        "group_spec_notes": (ov or {}).get("spec_notes", {}),
+        "group_spec_notes": ov.get("spec_notes", {}),
+        "price_by_file": ov.get("prices", {}),
+        "stock_by_file": ov.get("stock", {}),
+        # The photo order on the review screen is final.
+        "keep_photo_order": bool(st.session_state.get("use_visual_clustering", True) or ov.get("layout")),
     }
     st.session_state["worker_config"] = worker_config
 

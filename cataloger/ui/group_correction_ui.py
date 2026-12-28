@@ -1,149 +1,102 @@
+"""Review screen: check each product's photos, order and price before the batch."""
 from __future__ import annotations
 
+import hashlib
 import io
-import re
 from typing import Any
 
-from PIL import Image, ImageOps
 import streamlit as st
+from PIL import Image, ImageOps
+
+from cataloger.core.group_overrides import make_front, move_photo
 
 
-def _item_name(item: Any) -> str:
+def _name(item: Any) -> str:
     return str(getattr(item, "name", None) or item or "").strip()
 
 
-def _thumb_bytes(item: Any, byte_map: dict[str, bytes]) -> bytes | None:
-    name = _item_name(item)
-    raw: bytes | None = None
-    if isinstance(item, (bytes, bytearray)):
-        raw = bytes(item)
-    elif name in byte_map:
-        raw = byte_map[name]
-    elif hasattr(item, "getvalue"):
-        try:
-            raw = bytes(item.getvalue())
-        except Exception:
-            raw = None
+def _thumb(raw: bytes | None) -> bytes | None:
     if not raw:
         return None
     try:
         with Image.open(io.BytesIO(raw)) as img:
             img = ImageOps.exif_transpose(img).convert("RGB")
-            img.thumbnail((240, 240))
+            img.thumbnail((360, 360))
             buf = io.BytesIO()
-            img.save(buf, format="JPEG", quality=80)
+            img.save(buf, format="JPEG", quality=82)
             return buf.getvalue()
     except Exception:
-        return raw
+        return None
 
 
-def _sig_key(sig: str) -> str:
-    return str(sig or "").strip() or "default"
-
-
-def _get_overrides(sig: str) -> dict[str, Any]:
-    store = dict(st.session_state.get("group_overrides_by_sig") or {})
-    key = _sig_key(sig)
-    current = dict(store.get(key) or {})
-    current.setdefault("split_groups", {})
-    current.setdefault("spec_notes", {})
-    current.setdefault("reassignments", {})
-    return current
-
-
-def _save_overrides(sig: str, overrides: dict[str, Any]) -> None:
-    store = dict(st.session_state.get("group_overrides_by_sig") or {})
-    store[_sig_key(sig)] = overrides
-    st.session_state["group_overrides_by_sig"] = store
-
-
-def _split_single_group(group_key: str, items: list[Any]) -> list[tuple[str, list[Any]]]:
-    """Turn one multi-photo group into individual single-photo groups."""
-    base = re.sub(r"^grp_\d+_", "", group_key).strip() or group_key
-    out: list[tuple[str, list[Any]]] = []
-    for idx, item in enumerate(items, start=1):
-        stem = re.sub(r"\.[^.]+$", "", _item_name(item)) or f"photo_{idx}"
-        out.append((f"{base}_split_{idx:02d}_{stem}", [item]))
-    return out
-
-
-def render_group_correction_panel(
-    grouped: list[tuple[str, list[Any]]],
-    sig: str,
-) -> None:
+def render_group_correction_panel(grouped: list[tuple[str, list[Any]]], sig: str) -> None:
+    """Expects groups with overrides already applied; saves changes and reruns."""
     if not grouped:
         return
+    sig_key = str(sig or "").strip() or "default"
+    store = dict(st.session_state.get("group_overrides_by_sig") or {})
+    ov = dict(store.get(sig_key) or {})
+    prices = dict(ov.get("prices") or {})
+    stock = dict(ov.get("stock") or {})
+    notes = dict(ov.get("spec_notes") or {})
+    byte_map = st.session_state.get("upload_byte_map") or {}
+    busy = bool(st.session_state.get("job_running"))
+    layout = [[_name(i) for i in items] for _k, items in grouped]
 
-    byte_map: dict[str, bytes] = dict(st.session_state.get("upload_byte_map") or {})
-    overrides = _get_overrides(sig)
-    split_map: dict[str, list[list[str]]] = dict(overrides.get("split_groups") or {})
-    spec_notes: dict[str, str] = dict(overrides.get("spec_notes") or {})
+    def save(**changes: Any) -> None:
+        ov.update(changes)
+        store[sig_key] = ov
+        st.session_state["group_overrides_by_sig"] = store
 
-    multi_groups = [(k, items) for k, items in grouped if len(items) > 1]
+    def rearrange(new_layout: list[list[str]], moved: str = "") -> None:
+        # A moved photo must not carry its old product's price or note with it.
+        for values in (prices, stock, notes):
+            values.pop(moved, None)
+        save(layout=new_layout, prices=prices, stock=stock, spec_notes=notes)
+        st.rerun()
 
-    with st.expander(f"Fix Wrong Pre-Groups ({len(grouped)} groups)", expanded=False):
-        top_c1, top_c2, top_c3 = st.columns([2, 2, 2])
-        if top_c1.button(
-            "Split all multi-photo groups",
-            disabled=not multi_groups or bool(st.session_state.get("job_running")),
-            key=f"split_all_{_sig_key(sig)}",
-        ):
-            for gk, items in multi_groups:
-                split_map[gk] = [[_item_name(it)] for it in items]
-            overrides["split_groups"] = split_map
-            st.session_state["group_overrides_by_sig"] = {
-                **dict(st.session_state.get("group_overrides_by_sig") or {}),
-                _sig_key(sig): overrides,
-            }
+    missing = sum(1 for names in layout if not any(prices.get(n) for n in names))
+    with st.expander(f"Review products ({len(layout)}; {missing} without a price)", expanded=True):
+        if st.button("Undo all photo changes", disabled=busy or not ov.get("layout"), key=f"undo_{sig_key}"):
+            save(layout=[], split_groups={}, reassignments={})
             st.rerun()
 
-        if top_c2.button(
-            "Reset group splits & notes",
-            disabled=bool(st.session_state.get("job_running")),
-            key=f"reset_ov_{_sig_key(sig)}",
-        ):
-            overrides["split_groups"] = {}
-            overrides["spec_notes"] = {}
-            overrides["reassignments"] = {}
-            _save_overrides(sig, overrides)
-            st.rerun()
+        for g, (_key, items) in enumerate(grouped):
+            names = layout[g]
+            uid = hashlib.sha1("|".join([sig_key, *names]).encode()).hexdigest()[:10]
+            st.markdown(f"**Product {g + 1}**")
+            cols = st.columns(max(3, min(len(items), 5)))
+            for p, item in enumerate(items):
+                name = names[p]
+                with cols[p % len(cols)]:
+                    thumb = _thumb(byte_map.get(name))
+                    if thumb:
+                        st.image(thumb, use_container_width=True)
+                    st.caption(("FRONT: " if p == 0 else "") + name)
+                    if p and st.button("Make front", key=f"front_{uid}_{p}", disabled=busy):
+                        rearrange(make_front(layout, name))
+                    others = [i for i in range(len(layout)) if i != g]
+                    options = ["Keep here", *[f"Product {i + 1}" for i in others]]
+                    if len(items) > 1:
+                        options.append("New product")
+                    choice = st.selectbox("Move photo to", options, key=f"move_{uid}_{p}", disabled=busy)
+                    if choice != "Keep here":
+                        target = None if choice == "New product" else int(choice.split()[-1]) - 1
+                        rearrange(move_photo(layout, name, target), name)
 
-        top_c3.caption("Use Split group when two same-brand boxes were merged.")
-
-        for idx, (group_key, items) in enumerate(grouped):
-            st.markdown(f"**{idx + 1}. `{group_key}`** ({len(items)} photo(s))")
-            cols = st.columns(min(len(items) + 1, 6))
-            for p_idx, item in enumerate(items[:5]):
-                col = cols[p_idx % len(cols)]
-                thumb = _thumb_bytes(item, byte_map)
-                if thumb:
-                    col.image(thumb, caption=f"img{p_idx + 1}: {_item_name(item)}", use_container_width=True)
-                else:
-                    col.caption(f"img{p_idx + 1}: {_item_name(item)}")
-
-            action_c1, action_c2 = st.columns([1, 3])
-            if len(items) > 1:
-                if action_c1.button(
-                    "Split group",
-                    key=f"split_grp_{_sig_key(sig)}_{idx}_{group_key}",
-                    disabled=bool(st.session_state.get("job_running")),
-                    help="Separate every photo in this group into its own product row.",
-                ):
-                    split_map[group_key] = [[_item_name(it)] for it in items]
-                    overrides["split_groups"] = split_map
-                    _save_overrides(sig, overrides)
-                    st.rerun()
-
-            note_val = action_c2.text_input(
-                "Operator spec / brand hint (optional)",
-                value=str(spec_notes.get(group_key) or ""),
-                key=f"note_grp_{_sig_key(sig)}_{idx}_{group_key}",
-                disabled=bool(st.session_state.get("job_running")),
-                placeholder="e.g. Oraimo 20000mAh 22.5W vs 10000mAh",
-            ).strip()
-            if note_val != str(spec_notes.get(group_key) or "").strip():
-                spec_notes[group_key] = note_val
-                overrides["spec_notes"] = spec_notes
-                _save_overrides(sig, overrides)
-
+            c1, c2, c3 = st.columns([1, 1, 2])
+            old_price = next((prices[n] for n in names if prices.get(n)), 0.0)
+            old_stock = next((stock[n] for n in names if stock.get(n)), 1)
+            old_note = next((notes[n] for n in names if notes.get(n)), "")
+            price = c1.number_input("Selling price", min_value=0.0, step=500.0, value=float(old_price),
+                                    key=f"price_{uid}", disabled=busy)
+            qty = c2.number_input("Stock", min_value=1, step=1, value=int(old_stock),
+                                  key=f"qty_{uid}", disabled=busy)
+            note = c3.text_input("Spec / brand hint (optional)", value=old_note,
+                                 key=f"note_{uid}", disabled=busy).strip()
+            if (price, qty, note) != (old_price, old_stock, old_note):
+                prices.update(dict.fromkeys(names, price))
+                stock.update(dict.fromkeys(names, int(qty)))
+                notes.update(dict.fromkeys(names, note))
+                save(prices=prices, stock=stock, spec_notes=notes)
             st.divider()

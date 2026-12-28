@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -50,7 +51,10 @@ _BRAND_WORDS = {
 
 
 # Camera / chat-app filenames (IMG_1234, IMG-20261224-WA0003) are not model codes.
-_CAMERA_NAME_RE = re.compile(r"(?<![a-z])(?:img|dsc[nf]?|pxl|mvimg)(?:[-_ ]?(?:wa)?\d+)+")
+_CAMERA_NAME_RE = re.compile(
+    r"whatsapp[-_ ]image[-_ ]\d{4}-\d{2}-\d{2}[-_ ]at[-_ ][\d.]+(?:[-_ ][ap]m)?(?:[-_ ]*\(?\d+\)?)?"
+    r"|(?<![a-z])(?:img|dsc[nf]?|pxl|mvimg)(?:[-_ ]?(?:wa)?\d+)+"
+)
 
 # Words that precede a number on labels without naming a model ("USB 20", "up to 22").
 _NON_MODEL_PREFIXES = {"to", "up", "usb", "input", "output", "in", "out", "dc", "ac", "ip"}
@@ -158,63 +162,107 @@ def _extract_text_discriminators(text: str) -> dict[str, set[str]]:
     }
 
 
-def _gemini_batch_text_signatures(
+_CLASSIFY_PROMPT = (
+    "Read the product identity text from EACH photo so different models/capacities of the same brand "
+    "are NOT merged together. Text may be printed sideways; read it anyway.\n"
+    "For each photo index return: view, brand, capacity_mah_or_wh, wattage, model_code, text.\n"
+    "view is one of:\n"
+    "  front = the face that shows the product itself and/or its rating (e.g. 33000mAh, 45W);\n"
+    "  back = the other large face: a person or lifestyle artwork, slogans, small print or legal marks, "
+    "even if it looks like a cover;\n"
+    "  side = a narrow edge of the box; detail = a close-up.\n"
+    "brand is the maker's name. Leave a field empty if it is not printed on that photo. "
+    "Certification numbers, phone numbers and websites are NOT model codes.\n"
+    'Return STRICT JSON: {"items": [{"index": 0, "view": "front", "brand": "", '
+    '"capacity_mah_or_wh": "", "wattage": "", "model_code": "", "text": ""}]}'
+)
+
+_VIEW_RANK = {"front": 0, "back": 1, "side": 2, "detail": 3}
+# Keyed by image content, so Streamlit reruns reuse one answer and ordering stays stable.
+_PHOTO_VIEWS: dict[str, str] = {}
+_CLASSIFY_CACHE: dict[tuple[str, ...], dict[int, dict[str, str]]] = {}
+last_classification_failed = False
+
+
+def _digest(raw: bytes) -> str:
+    return hashlib.sha1(raw).hexdigest()
+
+
+def _classify_photos(
     items: list[Any],
     byte_map: dict[str, bytes] | None,
     client: Any,
     model_id: str,
-) -> dict[int, str]:
-    """Read short product-identity text from every uploaded photo in one Gemini call."""
+) -> dict[int, dict[str, str]]:
+    """Ask Gemini which face each photo shows and which brand/rating is printed on it."""
+    global last_classification_failed
+    last_classification_failed = False
     if client is None or not items:
         return {}
+    raws = [_item_bytes(item, byte_map) for item in items[:40]]
+    key = tuple(_digest(r) if r else "" for r in raws)
+    if key in _CLASSIFY_CACHE:
+        return _CLASSIFY_CACHE[key]
     try:
         from google.genai import types  # type: ignore
 
-        parts: list[Any] = [
-            "Read the product identity text from EACH photo so different models/capacities of the same brand "
-            "are NOT merged together. For each photo index, return brand, product_line, model_code, "
-            "capacity_mah_or_wh, wattage, and view_type (front/back/side/detail).\n"
-            'Return STRICT JSON: {"items": [{"index": 0, "text": "..."}]}'
-        ]
-        valid = 0
-        for idx, item in enumerate(items[:40]):
-            raw = _item_bytes(item, byte_map)
+        parts: list[Any] = [_CLASSIFY_PROMPT]
+        for idx, raw in enumerate(raws):
             if not raw:
                 continue
             with Image.open(io.BytesIO(raw)) as img:
                 img = ImageOps.exif_transpose(img).convert("RGB")
-                img.thumbnail((640, 640))
+                img.thumbnail((1024, 1024))
                 buf = io.BytesIO()
-                img.save(buf, format="JPEG", quality=75)
-                parts.append(types.Part.from_bytes(data=buf.getvalue(), mime_type="image/jpeg"))
-                parts.append(f"index={idx} file={_item_name(item)}")
-                valid += 1
-        if valid == 0:
+                img.save(buf, format="JPEG", quality=85)
+            parts.append(types.Part.from_bytes(data=buf.getvalue(), mime_type="image/jpeg"))
+            parts.append(f"index={idx}")
+        if len(parts) == 1:
             return {}
-
-        resp = client.models.generate_content(
-            model=_normalize_ocr_model(model_id),
-            contents=parts,
-            config=types.GenerateContentConfig(response_mime_type="application/json"),
-        )
-        raw_text = (getattr(resp, "text", "") or "").strip()
-        match = re.search(r"\{.*\}", raw_text, re.DOTALL)
-        if not match:
-            return {}
-        data = json.loads(match.group(0))
-        out: dict[int, str] = {}
-        for entry in data.get("items") or []:
-            if isinstance(entry, dict) and isinstance(entry.get("index"), int):
-                summary = " ".join(
-                    str(entry.get(k) or "").strip()
-                    for k in ("brand", "product_line", "model_code", "capacity_mah_or_wh", "wattage", "text")
-                    if str(entry.get(k) or "").strip()
-                )
-                if summary:
-                    out[entry["index"]] = summary
-        return out
     except Exception:
+        last_classification_failed = True
         return {}
+
+    first = _normalize_ocr_model(model_id)
+    for model in dict.fromkeys([first, first, DEFAULT_OCR_MODEL, "gemini-3.5-flash"]):
+        try:
+            resp = client.models.generate_content(
+                model=model,
+                contents=parts,
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            match = re.search(r"\{.*\}", getattr(resp, "text", "") or "", re.DOTALL)
+            data = json.loads(match.group(0))
+            out = {
+                entry["index"]: {k: str(v or "").strip() for k, v in entry.items() if k != "index"}
+                for entry in data.get("items") or []
+                if isinstance(entry, dict) and isinstance(entry.get("index"), int)
+            }
+            if not out:
+                continue
+            for idx, entry in out.items():
+                if 0 <= idx < len(key) and key[idx] and entry.get("view", "").lower() in _VIEW_RANK:
+                    _PHOTO_VIEWS[key[idx]] = entry["view"].lower()
+            _CLASSIFY_CACHE[key] = out
+            return out
+        except Exception:
+            continue
+    last_classification_failed = True
+    return {}
+
+
+def _is_generic_back(entry: dict[str, str]) -> bool:
+    """A back face with no rating of its own: often identical artwork across capacities."""
+    if entry.get("view", "").lower() != "back":
+        return False
+    printed = " ".join(entry.get(k, "") for k in ("capacity_mah_or_wh", "wattage", "text"))
+    found = _extract_text_discriminators(printed)
+    bare_capacity = entry.get("capacity_mah_or_wh", "")
+    return not (bare_capacity or entry.get("wattage") or found["capacities"] or found["wattages"])
+
+
+def _brand_key(entry: dict[str, str]) -> str:
+    return re.sub(r"[^a-z0-9]", "", entry.get("brand", "").lower())
 
 
 def _has_text_conflict(sig_a: dict[str, set[str]], sig_b: dict[str, set[str]]) -> bool:
@@ -252,14 +300,17 @@ def group_product_views(
         return []
 
     resolved_model = str(model_id or os.getenv("GEMINI_MODEL") or DEFAULT_OCR_MODEL).strip()
-    ai_texts = _gemini_batch_text_signatures(items, byte_map, client, resolved_model)
+    ai_info = _classify_photos(items, byte_map, client, resolved_model)
 
     features: list[dict[str, Any]] = []
     for idx, item in enumerate(items):
         name = _item_name(item)
         raw = _item_bytes(item, byte_map)
         dh, hist = (None, None)
-        ocr_text = ai_texts.get(idx, "")
+        entry = ai_info.get(idx, {})
+        ocr_text = " ".join(
+            entry.get(k, "") for k in ("brand", "model_code", "capacity_mah_or_wh", "wattage", "text")
+        ).strip()
         if raw:
             parsed = _compute_dhash_and_hist(raw)
             if parsed is not None:
@@ -269,6 +320,10 @@ def group_product_views(
 
         combined_text = f"{name} {ocr_text}".strip()
         sig = _extract_text_discriminators(combined_text)
+        # Gemini may give a bare number ("33000"); the unit is implied by the field.
+        capacity = re.sub(r"[,\s]", "", entry.get("capacity_mah_or_wh", "").lower())
+        if capacity.isdigit():
+            sig["capacities"].add(f"{capacity}mah")
         features.append(
             {
                 "idx": idx,
@@ -278,11 +333,16 @@ def group_product_views(
                 "sig": sig,
                 "dhash": dh,
                 "hist": hist,
+                "ai": entry,
             }
         )
 
     clusters: list[list[dict[str, Any]]] = []
-    for feat in features:
+    # Unrated backs wait until the rated photos have formed the products.
+    backs = [f for f in features if _is_generic_back(f["ai"])]
+    if len(backs) == len(features):
+        backs = []
+    for feat in [f for f in features if f not in backs]:
         best_cluster = -1
         best_score = 999.0
 
@@ -322,6 +382,24 @@ def group_product_views(
         else:
             clusters.append([feat])
 
+    # One back per product of the same brand, in upload order. Identical backs are interchangeable.
+    taken = [0] * len(clusters)
+    for back in backs:
+        brand = _brand_key(back["ai"])
+        matches = [
+            i for i, cluster in enumerate(clusters[: len(taken)])
+            if not brand or any(_brand_key(m["ai"]) in ("", brand) for m in cluster)
+        ]
+        if not matches:
+            clusters.append([back])
+            continue
+        target = min(
+            matches,
+            key=lambda i: (taken[i], not any(back["sig"]["models"] & m["sig"]["models"] for m in clusters[i]), i),
+        )
+        clusters[target].append(back)
+        taken[target] += 1
+
     grouped: list[tuple[str, list[Any]]] = []
     for i, cluster in enumerate(clusters, start=1):
         ordered = order_product_views(
@@ -338,7 +416,7 @@ def group_product_views(
 
 def _heuristic_view_rank(filename: str, raw: bytes | None) -> tuple[int, str]:
     """Lower rank = earlier in image1..image5 (0 is front/hero)."""
-    lower = filename.lower()
+    lower = _CAMERA_NAME_RE.sub("", filename.lower())  # dates in names are not view numbers
     if any(k in lower for k in ("front", "hero", "main", "cover", "01", "_1", "-1")):
         return 0, "front"
     if any(k in lower for k in ("back", "rear", "02", "_2", "-2")):
@@ -430,6 +508,11 @@ def order_product_views(
     seq = list(items or [])
     if len(seq) <= 1:
         return seq
+
+    raws = [_item_bytes(item, byte_map) for item in seq]
+    views = [_PHOTO_VIEWS.get(_digest(r)) if r else None for r in raws]
+    if all(views):
+        return [item for _v, item in sorted(zip(views, seq), key=lambda p: _VIEW_RANK[p[0]])]
 
     scored: list[tuple[tuple[int, int], Any]] = []
     for idx, item in enumerate(seq):

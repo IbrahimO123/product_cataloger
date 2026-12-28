@@ -13,6 +13,7 @@ from cataloger.core.piec_template import (
     piec_rows_to_csv_bytes,
     piec_rows_to_excel_bytes,
     record_user_corrections,
+    rows_without_price,
 )
 from cataloger.workers.worker_manager import (
     poll_background_batch,
@@ -69,6 +70,10 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
     csv_bytes = piec_rows_to_csv_bytes(edited_rows)
     json_bytes = json.dumps(edited_rows, indent=2, default=str).encode("utf-8")
 
+    unpriced = rows_without_price(edited_rows)
+    if unpriced:
+        st.error(f"Add a price in the table to export. Missing: {', '.join(unpriced)}")
+
     d1, d2, d3 = st.columns(3)
     d1.download_button(
         "Download Excel (.xlsx)",
@@ -76,6 +81,7 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
         file_name=excel_name,
         mime=excel_mime,
         key=f"dl_xlsx_{sig_tag}",
+        disabled=bool(unpriced),
     )
     d2.download_button(
         "Download CSV (.csv)",
@@ -83,6 +89,7 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
         file_name="piec-product-import.csv",
         mime="text/csv",
         key=f"dl_csv_{sig_tag}",
+        disabled=bool(unpriced),
     )
     d3.download_button(
         "Download JSON (.json)",
@@ -90,6 +97,7 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
         file_name="piec-product-import.json",
         mime="application/json",
         key=f"dl_json_{sig_tag}",
+        disabled=bool(unpriced),
     )
     return edited_rows
 

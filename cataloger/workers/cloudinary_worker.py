@@ -170,8 +170,10 @@ def upload_group_assets(items: list[Any], cfg: dict[str, Any]) -> list[dict[str,
                 use_rembg=use_rembg,
                 rembg_model=rembg_model,
                 white_bg=True,
+                client=cfg.get("client"),
+                model_id=str(cfg.get("gemini_model") or "gemini-3.5-flash-lite"),
             )
-            if use_rembg and not snap_mode.startswith("rembg:"):
+            if use_rembg and not snap_mode.startswith(("rembg:", "package_crop")):
                 rembg_errors.append(f"{product_id} img{idx} ({filename}): fell back to {snap_mode}")
         else:
             payload, snap_mode = raw, "raw"

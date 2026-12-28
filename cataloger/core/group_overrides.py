@@ -181,6 +181,37 @@ def _apply_reassignments(
     return [(gk, buckets[gk]) for gk in order if buckets.get(gk)]
 
 
+def move_photo(layout: list[list[str]], name: str, target: int | None) -> list[list[str]]:
+    """Move a photo to product number `target` (0-based), or to a new product when None."""
+    moved = [[n for n in group if n != name] for group in layout]
+    if target is None:
+        moved.append([name])
+    else:
+        moved[target].append(name)
+    return [group for group in moved if group]
+
+
+def make_front(layout: list[list[str]], name: str) -> list[list[str]]:
+    return [sorted(group, key=lambda n: n != name) for group in layout]
+
+
+def _apply_layout(grouped: list[tuple[str, list[Any]]], layout: list[list[str]]) -> list[tuple[str, list[Any]]]:
+    """Rebuild products as arranged on the review screen; photos added since keep their auto group."""
+    by_name = {_item_name(item): item for _key, items in grouped for item in items}
+    out: list[tuple[str, list[Any]]] = []
+    used: set[str] = set()
+    for names in layout:
+        items = [by_name[n] for n in names if n in by_name and n not in used]
+        used.update(_item_name(i) for i in items)
+        if items:
+            out.append((re.sub(r"\.[^.]+$", "", _item_name(items[0])), items))
+    for key, items in grouped:
+        rest = [i for i in items if _item_name(i) not in used]
+        if rest:
+            out.append((key, rest))
+    return out
+
+
 def apply_group_overrides(
     grouped: list[tuple[str, list[Any]]],
     overrides: dict[str, Any] | None,
@@ -199,6 +230,8 @@ def apply_group_overrides(
 
     current = _expand_split_groups(current, split_groups, warnings)
     current = _apply_reassignments(current, reassignments, warnings)
+    if overrides.get("layout"):
+        current = _apply_layout(current, overrides["layout"])
 
     reindexed: list[tuple[str, list[Any]]] = []
     for idx, (gk, items) in enumerate(current, start=1):

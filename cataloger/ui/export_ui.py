@@ -2,6 +2,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from cataloger.core.piec_template import rows_without_price
 from cataloger.integrations.sync_audit_log import load_recent_sync_audit
 from cataloger.ui.robust_features_ui import render_ocr_and_canvas_tools
 
@@ -45,7 +46,7 @@ def render_items_and_exports(
 
     render_sync_audit_expander(limit=int(cfg.get("audit_log_limit", 50)))
 
-    if do_export and rows:
+    if do_export and rows and not rows_without_price(rows):
         csv_bytes = pd.DataFrame(rows).to_csv(index=False).encode("utf-8")
         st.download_button(
             label="Download Catalog CSV",
