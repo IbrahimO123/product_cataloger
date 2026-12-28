@@ -285,8 +285,8 @@ def main() -> None:
         st.session_state["do_export"] = True
     _batch_options(disabled=busy)
     st.checkbox(
-        "AI studio retouch (paid Gemini plan; each result is checked against the original)",
-        value=True, key="ai_retouch", disabled=busy,
+        "AI studio retouch (needs a paid Gemini plan; leave off on the free tier)",
+        value=False, key="ai_retouch", disabled=busy,
     )
 
     upload_list = list(uploads or [])
@@ -324,7 +324,7 @@ def main() -> None:
         "price_by_file": ov.get("prices", {}),
         "stock_by_file": ov.get("stock", {}),
         "crop_by_file": ov.get("crops", {}),
-        "ai_retouch": bool(st.session_state.get("ai_retouch", True)),
+        "ai_retouch": bool(st.session_state.get("ai_retouch", False)),
         # The photo order on the review screen is final.
         "keep_photo_order": bool(st.session_state.get("use_visual_clustering", True) or ov.get("layout")),
     }

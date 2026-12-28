@@ -5,6 +5,7 @@ cloudinary
 gspread
 google-auth
 rembg
+opencv-python-headless
 pillow
 requests
 python-dotenv

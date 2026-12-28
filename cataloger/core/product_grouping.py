@@ -165,7 +165,8 @@ def _extract_text_discriminators(text: str) -> dict[str, set[str]]:
 _CLASSIFY_PROMPT = (
     "Read the product identity text from EACH photo so different models/capacities of the same brand "
     "are NOT merged together. Text may be printed sideways; read it anyway.\n"
-    "For each photo index return: view, brand, capacity_mah_or_wh, wattage, model_code, text.\n"
+    "For each photo index return: view, brand, capacity_mah_or_wh, wattage, model_code, text, rotate_clockwise.\n"
+    "rotate_clockwise is 0, 90, 180 or 270: the turn needed so the printed text reads upright.\n"
     "view is one of:\n"
     "  front = the face that shows the product itself and/or its rating (e.g. 33000mAh, 45W);\n"
     "  back = the other large face: a person or lifestyle artwork, slogans, small print or legal marks, "
@@ -180,6 +181,7 @@ _CLASSIFY_PROMPT = (
 _VIEW_RANK = {"front": 0, "back": 1, "side": 2, "detail": 3}
 # Keyed by image content, so Streamlit reruns reuse one answer and ordering stays stable.
 _PHOTO_VIEWS: dict[str, str] = {}
+_PHOTO_TURNS: dict[str, int] = {}
 _CLASSIFY_CACHE: dict[tuple[str, ...], dict[int, dict[str, str]]] = {}
 last_classification_failed = False
 
@@ -243,12 +245,20 @@ def _classify_photos(
             for idx, entry in out.items():
                 if 0 <= idx < len(key) and key[idx] and entry.get("view", "").lower() in _VIEW_RANK:
                     _PHOTO_VIEWS[key[idx]] = entry["view"].lower()
+                turn = entry.get("rotate_clockwise", "")
+                if 0 <= idx < len(key) and key[idx] and turn in ("90", "180", "270"):
+                    _PHOTO_TURNS[key[idx]] = int(turn)
             _CLASSIFY_CACHE[key] = out
             return out
         except Exception:
             continue
     last_classification_failed = True
     return {}
+
+
+def photo_turn(raw: bytes) -> int:
+    """Clockwise turn that makes this photo's text upright, if the batch read reported one."""
+    return _PHOTO_TURNS.get(_digest(raw), 0)
 
 
 def _is_generic_back(entry: dict[str, str]) -> bool:

@@ -21,6 +21,7 @@ def _photo() -> bytes:
 
 
 def _client(monkeypatch, reply: str) -> MagicMock:
+    monkeypatch.setattr(si, "find_box", lambda _img: None)  # exercise the Gemini path
     google, genai = types.ModuleType("google"), types.ModuleType("google.genai")
     genai.types = MagicMock()
     google.genai = genai
@@ -109,3 +110,20 @@ def test_detection_error_keeps_the_whole_photo(monkeypatch) -> None:
     client = _client(monkeypatch, "garbled")
     _bytes, mode = prepare_studio_snap_bytes(_photo(), client=client)
     assert mode == "whole_photo"
+
+
+def test_local_detector_needs_no_gemini() -> None:
+    img = Image.new("RGB", (600, 900), (222, 220, 215))
+    ImageDraw.Draw(img).polygon([(130, 170), (470, 162), (476, 700), (126, 708)], fill=(190, 45, 30))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=95)
+    out = Image.open(io.BytesIO(si.box_studio_shot(buf.getvalue(), None, "m")))
+    assert out.size == (1200, 1200)
+    r, g, _ = out.getpixel((600, 600))
+    assert r - g > 80
+
+
+def test_local_detector_declines_a_blank_table() -> None:
+    from cataloger.core.local_box import find_box
+
+    assert find_box(Image.new("RGB", (600, 900), (220, 220, 215))) is None

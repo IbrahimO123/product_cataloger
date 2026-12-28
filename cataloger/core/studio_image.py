@@ -14,6 +14,9 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
+from cataloger.core.local_box import find_box
+from cataloger.core.product_grouping import photo_turn
+
 _PROMPT = (
     "Find the main product package in this photo. Ignore tables, paper, laptops, hands and feet. "
     "If it is a rectangular box, give the 4 corners of the large face turned to the camera, as they "
@@ -162,6 +165,18 @@ def straighten(img: Image.Image, corners: list[tuple[float, float]], follow_edge
     return img.transform((w, h), Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
 
 
+def table_gains(img: Image.Image) -> tuple[float, float, float]:
+    """The table is white: use its tint to undo the room light's colour cast (limited to 8%)."""
+    pixels = np.asarray(img.convert("RGB").resize((200, 200)), dtype=float).reshape(-1, 3)
+    level = pixels.mean(axis=1)
+    pale = pixels[(np.ptp(pixels, axis=1) < 28) & (level > np.percentile(level, 55))]
+    if len(pale) < 800:
+        return (1.0, 1.0, 1.0)
+    tint = np.median(pale, axis=0)
+    r, g, b = np.clip(tint.mean() / np.maximum(tint, 1.0), 0.92, 1.08)
+    return (float(r), float(g), float(b))
+
+
 def brighten(img: Image.Image) -> Image.Image:
     """Lift dim indoor shots. One gain for all channels, so brand colours keep their hue."""
     rgb = img.convert("RGB")
@@ -187,8 +202,12 @@ def studio_canvas(product: Image.Image, size: int = 1200, margin: float = 0.06) 
     return canvas
 
 
+def _balance(img: Image.Image, gains: tuple[float, float, float]) -> Image.Image:
+    return Image.merge("RGB", [c.point(lambda p, k=k: min(255, int(p * k + 0.5))) for c, k in zip(img.split(), gains)])
+
+
 def _render(img: Image.Image, corners: list[tuple[float, float]], turn: int, follow_edges: bool) -> bytes:
-    flat = straighten(img, corners, follow_edges)
+    flat = _balance(straighten(img, corners, follow_edges), table_gains(img))
     if turn in (90, 180, 270):
         flat = flat.rotate(-turn, expand=True)
     out = io.BytesIO()
@@ -218,7 +237,15 @@ def whole_photo_shot(raw: bytes) -> bytes:
 def box_studio_shot(
     raw: bytes, client: Any, model_id: str, problems: list[str] | None = None
 ) -> bytes | None:
-    """PNG bytes of the straightened box, or None if no box was located."""
+    """PNG bytes of the straightened box, or None if no box was located.
+
+    The free local detector goes first; Gemini is asked only when it is not sure.
+    """
     img = _open(raw)
+    corners = find_box(img)
+    if corners is not None:
+        ordered = order_corners(corners, img.width, img.height)
+        if ordered is not None:
+            return _render(img, ordered, photo_turn(raw), follow_edges=True)
     found = locate_package(client, model_id, img, problems)
     return None if found is None else _render(img, *found, follow_edges=True)
