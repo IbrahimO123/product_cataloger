@@ -25,3 +25,7 @@ inbox_photos/
 *.tmp
 .env
 service_account.json
+
+# Saved product details and prices (this computer only)
+piec_product_library.json
+piec_product_library.damaged.json

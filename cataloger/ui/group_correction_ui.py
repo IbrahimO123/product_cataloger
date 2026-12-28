@@ -9,6 +9,8 @@ import streamlit as st
 from PIL import Image, ImageDraw, ImageOps
 
 from cataloger.core.group_overrides import make_front, move_photo
+from cataloger.core.photo_quality import photo_problems
+from cataloger.core.product_library import load_library
 from cataloger.core.studio_image import manual_box_shot
 
 
@@ -28,6 +30,11 @@ def _thumb(raw: bytes | None) -> bytes | None:
             return buf.getvalue()
     except Exception:
         return None
+
+
+@st.cache_data(show_spinner=False, max_entries=500)
+def _problems(raw: bytes) -> list[str]:
+    return photo_problems(raw)
 
 
 def _crop_editor(name: str, raw: bytes, saved: dict[str, Any] | None, key: str, busy: bool) -> dict[str, Any] | None:
@@ -71,6 +78,8 @@ def render_group_correction_panel(grouped: list[tuple[str, list[Any]]], sig: str
     stock = dict(ov.get("stock") or {})
     notes = dict(ov.get("spec_notes") or {})
     crops = dict(ov.get("crops") or {})
+    saved_as = dict(ov.get("library") or {})  # photo name -> library key
+    library = load_library()
     byte_map = st.session_state.get("upload_byte_map") or {}
     busy = bool(st.session_state.get("job_running"))
     layout = [[_name(i) for i in items] for _k, items in grouped]
@@ -82,13 +91,16 @@ def render_group_correction_panel(grouped: list[tuple[str, list[Any]]], sig: str
 
     def rearrange(new_layout: list[list[str]], moved: str = "") -> None:
         # A moved photo must not carry its old product's price or note with it.
-        for values in (prices, stock, notes):
+        for values in (prices, stock, notes, saved_as):
             values.pop(moved, None)
-        save(layout=new_layout, prices=prices, stock=stock, spec_notes=notes)
+        save(layout=new_layout, prices=prices, stock=stock, spec_notes=notes, library=saved_as)
         st.rerun()
 
     missing = sum(1 for names in layout if not any(prices.get(n) for n in names))
-    with st.expander(f"Review products ({len(layout)}; {missing} without a price)", expanded=True):
+    flagged = sum(1 for names in layout for n in names if byte_map.get(n) and _problems(byte_map[n]))
+    title = f"Review products ({len(layout)}; {missing} without a price"
+    title += f"; {flagged} photo(s) to check)" if flagged else ")"
+    with st.expander(title, expanded=True):
         if st.button("Undo all photo changes", disabled=busy or not ov.get("layout"), key=f"undo_{sig_key}"):
             save(layout=[], split_groups={}, reassignments={})
             st.rerun()
@@ -106,6 +118,8 @@ def render_group_correction_panel(grouped: list[tuple[str, list[Any]]], sig: str
                     if thumb:
                         st.image(thumb, use_container_width=True)
                     st.caption(("FRONT: " if p == 0 else "") + name)
+                    for problem in _problems(byte_map[name]) if byte_map.get(name) else []:
+                        st.warning(problem)
                     if p and st.button("Make front", key=f"front_{uid}_{p}", disabled=busy):
                         rearrange(make_front(layout, name))
                     others = [i for i in range(len(layout)) if i != g]
@@ -129,6 +143,28 @@ def render_group_correction_panel(grouped: list[tuple[str, list[Any]]], sig: str
                 if crop and crop != crops.get(name):
                     crops[name] = crop
                     save(crops=crops)
+
+            if library:
+                old_key = next((saved_as[n] for n in names if saved_as.get(n) in library), "")
+                options = ["", *sorted(library, key=lambda k: str(library[k].get("name", "")).lower())]
+                choice = st.selectbox(
+                    "Restock of a saved product? Its details are reused, no new extraction.",
+                    options, index=options.index(old_key), key=f"lib_{uid}", disabled=busy,
+                    format_func=lambda k: f"{library[k].get('name')} ({library[k].get('variants') or 'Standard'})"
+                    if k else "No, read it from the photos",
+                )
+                if choice != old_key:
+                    for n in names:
+                        saved_as[n] = choice
+                    if choice and not any(prices.get(n) for n in names):
+                        try:
+                            last = float(library[choice].get("price") or 0)
+                        except (TypeError, ValueError):
+                            last = 0.0
+                        prices.update(dict.fromkeys(names, last))
+                        st.session_state.pop(f"price_{uid}", None)
+                    save(library=saved_as, prices=prices)
+                    st.rerun()
 
             c1, c2, c3 = st.columns([1, 1, 2])
             old_price = next((prices[n] for n in names if prices.get(n)), 0.0)

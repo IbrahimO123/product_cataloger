@@ -416,6 +416,13 @@ def extract_product_with_gemini(
     items: list[Any],
     cfg: dict[str, Any],
 ) -> tuple[dict[str, str], str, str]:
+    # A restock reuses the approved details instead of reading the photos again.
+    library = cfg.get("library_by_file") or {}
+    saved = next((v for x in items if (v := library.get(str(getattr(x, "name", x))))), None)
+    if saved:
+        keys = ("name", "category", "tag", "sales_percent", "description", "specs", "colors", "variants")
+        return {k: str(saved.get(k) or "") for k in keys}, "library", ""
+
     client = cfg.get("client")
     if client is None:
         return {}, "fallback_no_key", "GEMINI_API_KEY / client not configured."

@@ -6,6 +6,8 @@ import time
 from typing import Any, Callable
 import streamlit as st
 
+from cataloger.core.export_check import check_rows
+from cataloger.core.product_library import save_products
 from cataloger.core.piec_template import (
     PIEC_COLUMNS,
     load_learning_memory,
@@ -36,9 +38,9 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
     ai_ok = sum(
         1
         for r in rows
-        if isinstance(r, dict) and str(r.get("_ai_status") or "").startswith("gemini:")
+        if isinstance(r, dict) and str(r.get("_ai_status") or "").startswith(("gemini:", "library"))
     )
-    st.caption(f"Extraction summary: {ai_ok}/{len(rows)} product(s) extracted via Gemini Vision.")
+    st.caption(f"Extraction summary: {ai_ok}/{len(rows)} product(s) read by Gemini or reused from your library.")
 
     st.subheader("PIEC Product Import Table (Editable)")
     edited = st.data_editor(
@@ -65,6 +67,19 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
         f"Memory: {len(memory.get('examples') or [])} example(s), "
         f"{len(memory.get('correction_notes') or [])} learned rule(s)"
     )
+
+    if st.button("Save products to library", key=f"btn_library_{sig_tag}",
+                 help="Keeps the approved details and price so a restock needs no new extraction."):
+        count = save_products(edited_rows)
+        st.success(f"Saved {count} priced product(s) to the library.")
+
+    report = check_rows(edited_rows)
+    if report:
+        with st.expander(f"Check before export: {len(report)} of {len(edited_rows)} product(s)", expanded=True):
+            for label, problems in report:
+                st.warning(f"**{label}**\n\n" + "\n".join(f"- {p}" for p in problems))
+    else:
+        st.success("Export check passed.")
 
     excel_bytes, excel_name, excel_mime = piec_rows_to_excel_bytes(edited_rows)
     csv_bytes = piec_rows_to_csv_bytes(edited_rows)

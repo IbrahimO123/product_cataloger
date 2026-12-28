@@ -14,9 +14,11 @@ from cataloger.core.group_overrides import apply_group_overrides
 from cataloger.core.image_pipeline import group_uploads
 from cataloger.core.piec_template import DEFAULT_GEMINI_MODEL, build_piec_row, normalize_piec_rows
 from cataloger.core.product_grouping import group_product_views
+from cataloger.core.product_library import load_library
 from cataloger.ui.batch_controls_ui import render_controls
 from cataloger.ui.export_ui import render_items_and_exports
 from cataloger.ui.group_correction_ui import render_group_correction_panel
+from cataloger.ui.library_ui import render_library_panel
 from cataloger.ui.qc_ui import render_rendered_items
 from cataloger.ui.robust_features_ui import (
     render_brand_template_panel,
@@ -300,8 +302,10 @@ def main() -> None:
     for warning in warnings:
         st.warning(warning)
     render_group_correction_panel(grouped, sig)
+    render_library_panel()
     ov = (st.session_state.get("group_overrides_by_sig") or {}).get(sig_key) or {}
 
+    library = load_library()
     worker_config = {
         **(st.session_state.get("worker_config") or {}),
         "client": client,
@@ -324,6 +328,9 @@ def main() -> None:
         "price_by_file": ov.get("prices", {}),
         "stock_by_file": ov.get("stock", {}),
         "crop_by_file": ov.get("crops", {}),
+        "library_by_file": {
+            name: library[key] for name, key in (ov.get("library") or {}).items() if key in library
+        },
         "ai_retouch": bool(st.session_state.get("ai_retouch", False)),
         # The photo order on the review screen is final.
         "keep_photo_order": bool(st.session_state.get("use_visual_clustering", True) or ov.get("layout")),
