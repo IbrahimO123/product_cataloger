@@ -13,9 +13,10 @@ from typing import Any
 
 from PIL import Image, ImageEnhance, ImageOps
 
+from cataloger.core.ai_studio import ai_retouch
 from cataloger.core.group_overrides import resolve_spec_note
 from cataloger.core.product_grouping import order_product_views
-from cataloger.core.studio_image import box_studio_shot
+from cataloger.core.studio_image import box_studio_shot, manual_box_shot, whole_photo_shot
 
 PIEC_COLUMNS: list[str] = [
     "id",
@@ -232,11 +233,35 @@ def prepare_studio_snap_bytes(
     max_side: int = 1600,
     quality: int = 92,
     *,
+    retouch: bool = False,
+    retouch_problems: list[str] | None = None,
+    **options: Any,
+) -> tuple[bytes, str]:
+    """Pixel-only studio shot, upgraded by a verified AI retouch when requested."""
+    payload, mode = _prepare_pixels(raw, max_side, quality, **options)
+    # A hand-set crop is the operator's choice, so it is left alone.
+    if retouch and mode != "manual_crop":
+        edited = ai_retouch(
+            options.get("client"), raw, str(options.get("model_id") or DEFAULT_GEMINI_MODEL),
+            retouch_problems if retouch_problems is not None else [],
+        )
+        if edited is not None:
+            return edited, "ai_retouch"
+    return payload, mode
+
+
+def _prepare_pixels(
+    raw: bytes,
+    max_side: int = 1600,
+    quality: int = 92,
+    *,
     use_rembg: bool = True,
     rembg_model: str = "u2net",
     white_bg: bool = True,
     client: Any = None,
     model_id: str = DEFAULT_GEMINI_MODEL,
+    problems: list[str] | None = None,
+    crop: dict[str, Any] | None = None,
 ) -> tuple[bytes, str]:
     """
     Returns (png_bytes, mode_used).
@@ -245,9 +270,15 @@ def prepare_studio_snap_bytes(
     """
     mode_used = "pillow_studio"
     # Boxed products: straighten and crop. A cutout can erase parts of the packaging.
-    boxed = box_studio_shot(raw, client, model_id)
+    if crop:
+        return manual_box_shot(raw, crop), "manual_crop"
+    found_problems: list[str] = [] if problems is None else problems
+    boxed = box_studio_shot(raw, client, model_id, found_problems)
     if boxed is not None:
         return boxed, "package_crop"
+    # Only cut out when Gemini clearly says it is not a box. On errors, remove nothing.
+    if client is not None and not (found_problems and all("not a box" in p for p in found_problems)):
+        return whole_photo_shot(raw), "whole_photo"
 
     with Image.open(io.BytesIO(raw)) as img:
         img = ImageOps.exif_transpose(img)

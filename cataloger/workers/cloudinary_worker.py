@@ -162,6 +162,8 @@ def upload_group_assets(items: list[Any], cfg: dict[str, Any]) -> list[dict[str,
 
     for idx, (filename, raw) in enumerate(pairs, start=1):
         raw_hash = hashlib.sha256(raw).hexdigest()[:16]
+        box_problems: list[str] = []
+        retouch_problems: list[str] = []
         if clear_images:
             payload, snap_mode = prepare_studio_snap_bytes(
                 raw,
@@ -172,9 +174,20 @@ def upload_group_assets(items: list[Any], cfg: dict[str, Any]) -> list[dict[str,
                 white_bg=True,
                 client=cfg.get("client"),
                 model_id=str(cfg.get("gemini_model") or "gemini-3.5-flash-lite"),
+                problems=box_problems,
+                retouch=bool(cfg.get("ai_retouch", False)),
+                retouch_problems=retouch_problems,
+                crop=(cfg.get("crop_by_file") or {}).get(filename),
             )
-            if use_rembg and not snap_mode.startswith(("rembg:", "package_crop")):
+            if retouch_problems and snap_mode != "ai_retouch":
+                rembg_errors.append(f"{product_id} img{idx}: kept {snap_mode}. {retouch_problems[-1]}")
+            if use_rembg and not snap_mode.startswith(("ai_retouch", "rembg:", "package_crop", "manual_crop", "whole_photo")):
                 rembg_errors.append(f"{product_id} img{idx} ({filename}): fell back to {snap_mode}")
+            if cfg.get("client") is not None and snap_mode not in ("ai_retouch", "package_crop", "manual_crop"):
+                rembg_errors.append(
+                    f"{product_id} img{idx} ({filename}): box not detected, used {snap_mode}. Use 'Set crop' on the review screen. "
+                    f"Reason: {'; '.join(box_problems[-3:]) or 'unknown'}"
+                )
         else:
             payload, snap_mode = raw, "raw"
 
