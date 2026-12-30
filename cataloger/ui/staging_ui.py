@@ -102,7 +102,7 @@ def render_photo_sources() -> tuple[list[Any], bool]:
                 "Select up to 5 images per product",
                 type=["jpg", "jpeg", "png", "webp"],
                 accept_multiple_files=True,
-                key="direct_photo_uploader",
+                key=f"direct_photo_uploader_{st.session_state.get('uploader_round', 0)}",
             )
             or []
         )

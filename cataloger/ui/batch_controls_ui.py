@@ -17,6 +17,8 @@ from cataloger.core.piec_template import (
     record_user_corrections,
     rows_without_price,
 )
+from cataloger.ui.captions_ui import render_whatsapp_captions
+from cataloger.ui.reset_ui import render_clear_button
 from cataloger.workers.worker_manager import (
     poll_background_batch,
     request_background_pause,
@@ -114,6 +116,9 @@ def render_results_table_and_exports(rows: list[Any], signature: str = "") -> li
         key=f"dl_json_{sig_tag}",
         disabled=bool(unpriced),
     )
+    if not unpriced:
+        render_whatsapp_captions(edited_rows, sig_tag)
+    render_clear_button(signature)
     return edited_rows
 
 

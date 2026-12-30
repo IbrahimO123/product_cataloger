@@ -11,11 +11,13 @@ from cataloger.core.piec_template import piec_rows_to_csv_bytes, piec_rows_to_ex
 
 def render_library_panel() -> None:
     library = product_library.load_library()
+    round_key = st.session_state.get("restock_round", 0)
     with st.expander(f"Product library and restock ({len(library)} saved)", expanded=False):
         picked = st.multiselect(
             "Restock these saved products (no new photos needed)",
             options=sorted(library, key=lambda k: str(library[k].get("name", "")).lower()),
             format_func=lambda k: f"{library[k].get('name')} ({library[k].get('variants') or 'Standard'})",
+            key=f"restock_pick_{round_key}",
         )
         rows = []
         for key in picked:
@@ -39,6 +41,9 @@ def render_library_panel() -> None:
                               file_name=excel_name.replace("Catalog", "Restock"))
             b.download_button("Download restock CSV", data=piec_rows_to_csv_bytes(rows), mime="text/csv",
                               file_name="piec-restock-import.csv", disabled=bool(unpriced))
+            if st.button("Clear restock list"):
+                st.session_state["restock_round"] = round_key + 1
+                st.rerun()
 
         st.caption("The library lives on this computer. Download a backup now and then.")
         if library:

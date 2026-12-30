@@ -74,7 +74,7 @@ class WorkerManager:
         with self._lock:
             if not (self._active and self._active.is_alive):
                 self._state = self._idle_state()
-            return self.snapshot_state()
+        return self.snapshot_state()
 
     def request_pause(self, signature: str | None = None) -> bool:
         with self._lock:

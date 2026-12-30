@@ -264,6 +264,10 @@ def main() -> None:
         "4. Edit PIEC sheet & download Excel/CSV/JSON."
     )
 
+    note = st.session_state.pop("cleared_note", "")
+    if note:
+        st.success(note)
+
     client = _gemini_client()
     st.session_state["gemini_client"] = client
     resolved_model = _resolve_gemini_model()
